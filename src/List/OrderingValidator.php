@@ -24,6 +24,18 @@ namespace JDZ\AdminKit\List;
  */
 class OrderingValidator
 {
+  /**
+   * True when every gate listed above passes.
+   *
+   * @param bool   $canOrder                    whether the component supports ordering at all
+   * @param int    $total                       the number of rows in the filtered list; below 2 there is nothing to reorder
+   * @param mixed  $search                      the raw search filter; active when its trimmed text is not empty ('0' is, null and spaces only are not)
+   * @param string $defaultOrderBy              the component's default ordering, e.g. 'a.ordering ASC'
+   * @param mixed  $orderBy                     the list's current ordering; must be identical (===) to $defaultOrderBy, so a non-string never matches
+   * @param bool   $canPublish                  whether the component has a published state; false skips the published gate
+   * @param mixed  $published                   the published filter value; compared with === to $validOrderingPublishedState, so an int 1 does not match '1'
+   * @param string $validOrderingPublishedState the published filter value under which reordering is offered, e.g. 'Y'
+   */
   public static function isValid(
     bool $canOrder,
     int $total,
@@ -42,7 +54,8 @@ class OrderingValidator
       return false;
     }
 
-    if ($search) {
+    // the trimmed text: '0' is a search, spaces only are none
+    if (\is_scalar($search) ? '' !== trim((string)$search) : !empty($search)) {
       return false;
     }
 

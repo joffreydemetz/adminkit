@@ -95,4 +95,15 @@ class OrderingValidatorTest extends TestCase
             'validOrderingPublishedState' => '',
         ]));
     }
+
+    /**
+     * The search is the trimmed text: '0' is a search (it read as none and allowed reordering
+     * a filtered list), spaces only are none (they blocked reordering).
+     */
+    public function testTheSearchIsItsTrimmedText(): void
+    {
+        $this->assertFalse($this->valid(['search' => '0']));
+        $this->assertTrue($this->valid(['search' => "  \t"]));
+        $this->assertTrue($this->valid(['search' => null]));
+    }
 }

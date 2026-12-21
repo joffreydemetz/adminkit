@@ -105,4 +105,29 @@ class AdminQueryTest extends TestCase
         $this->assertSame($sql, (string) $query);
         $this->assertSame($bound, self::bound($query));
     }
+
+    /**
+     * Two keywords: the alias `pk` was joined twice (MySQL: "Not unique table/alias") and the
+     * second value overwrote the first; the first call keeps its names.
+     */
+    public function testTwoKeywordsGetTheirOwnAliasAndPlaceholder(): void
+    {
+        $query = self::base()->filterKeywords(7, '#__article', 'id_article')->filterKeywords(9, '#__article', 'id_article');
+
+        $this->assertSame(self::sql(
+            'SELECT a.id',
+            'FROM #__article AS a',
+            'INNER JOIN #__article_keyword AS pk ON (pk.id_article = a.id AND pk.id_keyword = :id_keyword)',
+            'INNER JOIN #__article_keyword AS pk2 ON (pk2.id_article = a.id AND pk2.id_keyword = :id_keyword_2)'
+        ), (string) $query);
+        $this->assertSame([':id_keyword' => [7, ParamType::INT->value], ':id_keyword_2' => [9, ParamType::INT->value]], self::bound($query));
+    }
+
+    public function testTwoCategoriesKeepBothValues(): void
+    {
+        $query = self::base()->filterCategory(5)->filterCategory(6);
+
+        $this->assertSame(self::sql('SELECT a.id', 'FROM #__article AS a', 'WHERE a.id_category = :id_category AND a.id_category = :id_category_2'), (string) $query);
+        $this->assertSame([':id_category' => [5, ParamType::INT->value], ':id_category_2' => [6, ParamType::INT->value]], self::bound($query));
+    }
 }

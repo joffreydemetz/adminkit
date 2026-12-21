@@ -78,4 +78,38 @@ class UniquenessCheckerTest extends TestCase
 
         $this->assertStringNotContainsString('excludeId', $captured);
     }
+
+    /**
+     * A non-numeric key (a slug or code column as key) cast to 0: the value was reported free.
+     */
+    public function testTakenWhenTheKeyIsNotNumeric(): void
+    {
+        $checker = new UniquenessChecker($this->dbo('formation-alpha'), '#__formation', 'slug');
+
+        $this->assertTrue($checker->isTaken('title', 'Existing'));
+    }
+
+    /**
+     * With a slug or code key, the row being edited is left out by its key: since a
+     * non-numeric key counts as taken, an int-only exclusion would report the row's own value.
+     */
+    public function testTheEditedRowIsExcludedByAStringKey(): void
+    {
+        $dbo = $this->createMock(DatabaseInterface::class);
+        $captured = null;
+        $dbo->method('setQuery')->willReturnCallback(function ($q) use (&$captured) {
+            $captured = $q;
+            return $q;
+        });
+        $dbo->method('loadResult')->willReturn(null);
+
+        $checker = new UniquenessChecker($dbo, '#__formation', 'slug');
+        $checker->isTaken('title', 'Existing', 'formation-alpha');
+
+        $this->assertStringContainsString('slug <> :excludeId', (string)$captured);
+        $this->assertSame('formation-alpha', $captured->getBounded()[':excludeId']->value);
+
+        $checker->isTaken('title', 'Existing', '');
+        $this->assertStringNotContainsString('excludeId', (string)$captured, 'an empty key excludes nothing');
+    }
 }

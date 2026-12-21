@@ -122,4 +122,65 @@ class DataSanitizerTest extends TestCase
         $this->assertFalse($form->has('ghost'));
         $this->assertEquals('Only me', $form->get('title'));
     }
+
+    /**
+     * The NOT NULL branch listed the small integer types and decimal only: an empty
+     * value posted for an INT, FLOAT or DOUBLE NOT NULL column reached the database as ''.
+     */
+    public function testNotNullEmptyIntFloatAndDoubleAreCast(): void
+    {
+        $form = $this->sanitize(
+            ['position' => $this->field('int', 'NO'), 'ratio' => $this->field('float', 'NO'), 'amount' => $this->field('double', 'NO')],
+            ['position' => '', 'ratio' => '', 'amount' => '']
+        );
+
+        $this->assertSame(0, $form->get('position'));
+        $this->assertSame(0.0, $form->get('ratio'));
+        $this->assertSame(0.0, $form->get('amount'));
+    }
+
+    /**
+     * MySQL 8 reports `int unsigned` (no display width): jdz/database cuts the type at "(" only,
+     * so the attribute stayed and no case matched.
+     */
+    public function testATypeWithAttributesIsReadByItsBaseType(): void
+    {
+        $form = $this->sanitize(
+            ['hits' => $this->field('int unsigned', 'NO'), 'rank' => $this->field('tinyint unsigned zerofill', 'NO')],
+            ['hits' => '', 'rank' => '']
+        );
+
+        $this->assertSame(0, $form->get('hits'));
+        $this->assertSame(0, $form->get('rank'));
+    }
+
+    /**
+     * PostgreSQL's short column listing has no `Null`: the field is left as posted, without
+     * an undefined-property warning.
+     */
+    public function testAColumnWithoutNullabilityIsLeftAsPosted(): void
+    {
+        $form = $this->sanitize(
+            ['position' => (object)['Type' => 'integer']],
+            ['position' => '']
+        );
+
+        $this->assertSame('', $form->get('position'));
+    }
+
+    /**
+     * Like int / float / double in 1.2.0: an empty value on a NOT NULL time, numeric or real
+     * column reached the database as ''.
+     */
+    public function testNotNullEmptyTimeNumericAndRealAreSet(): void
+    {
+        $form = $this->sanitize(
+            ['opens' => $this->field('time', 'NO'), 'rate' => $this->field('numeric', 'NO'), 'score' => $this->field('real', 'NO')],
+            ['opens' => '', 'rate' => '', 'score' => '']
+        );
+
+        $this->assertSame('00:00:00', $form->get('opens'));
+        $this->assertSame(0.0, $form->get('rate'));
+        $this->assertSame(0.0, $form->get('score'));
+    }
 }

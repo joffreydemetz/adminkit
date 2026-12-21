@@ -55,4 +55,25 @@ class SearchTermTest extends TestCase
         $this->assertEquals('ID', $t->code);
         $this->assertEquals('', $t->text);
     }
+
+    /**
+     * PHP 8.6's trim() strips the form feed, 8.2–8.5's did not: the explicit list gives
+     * the same text on every version.
+     */
+    public function testTheFormFeedIsTrimmedOnEveryPhpVersion(): void
+    {
+        $this->assertSame('hello', (new SearchTerm("\fhello\f"))->text);
+        $this->assertSame('foo', (new SearchTerm("EMAIL:\ffoo\f"))->text);
+    }
+
+    /**
+     * The code was kept with its spaces: ' EMAIL :foo' gave ' EMAIL ', which matches no code.
+     */
+    public function testTheCodeIsTrimmed(): void
+    {
+        $t = new SearchTerm(' EMAIL :foo');
+
+        $this->assertSame('EMAIL', $t->code);
+        $this->assertSame('foo', $t->text);
+    }
 }

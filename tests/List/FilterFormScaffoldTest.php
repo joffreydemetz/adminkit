@@ -105,4 +105,41 @@ class FilterFormScaffoldTest extends TestCase
         $this->assertEquals(['', 'Y', 'N'], array_map(fn($o) => $o->value, $options));
         $this->assertEquals(['[PUBLISHED]', '[YES]', '[NO]'], array_map(fn($o) => $o->text, $options));
     }
+
+    /** @return array<string,array{string}> */
+    public static function methodsThatNeedBuild(): array
+    {
+        return [
+            'getOrderByField' => ['getOrderByField'],
+            'getCodeField' => ['getCodeField'],
+            'addTitleSortOptions' => ['addTitleSortOptions'],
+            'addPublishedFilter' => ['addPublishedFilter'],
+        ];
+    }
+
+    /**
+     * Before build(), these hit an uninitialised property (an Error) or a null fieldset.
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('methodsThatNeedBuild')]
+    public function testCallingBeforeBuildSaysSo(string $method): void
+    {
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('FilterFormScaffold::build() must be called before ' . $method . '()');
+
+        $this->scaffold(new Form('filters'))->{$method}();
+    }
+
+    /**
+     * A second build() made new selects that were never attached: options added to
+     * getOrderByField() went nowhere.
+     */
+    public function testASecondBuildKeepsTheAttachedSelects(): void
+    {
+        $form = new Form('filters');
+        $scaffold = $this->scaffold($form)->build();
+        $scaffold->build();
+
+        $this->assertSame($form->getFieldset('sorting')->getFormRows()['orderBy']->getField(), $scaffold->getOrderByField());
+        $this->assertCount(3, $scaffold->getOrderByField()->options, 'the default options are added once');
+    }
 }

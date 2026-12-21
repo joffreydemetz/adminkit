@@ -117,4 +117,31 @@ class FilterStateResolverTest extends TestCase
 
         $this->assertEquals('a.date DESC', $data['orderBy']);
     }
+
+    /**
+     * PHP turns a numeric query key into an int: it is read as a string, never a filter.
+     */
+    public function testNumericQueryKeysAreNotFilters(): void
+    {
+        $this->assertSame(['a' => '1'], FilterStateResolver::extractFilterParams([0 => 'x', 123 => 'y', 'f_a' => '1']));
+    }
+
+    /**
+     * array_merge() renumbered int keys: `f_1=req` was appended next to the default `1`
+     * instead of replacing it.
+     */
+    public function testANumericFilterNameIsReplacedLikeAnyOther(): void
+    {
+        $data = FilterStateResolver::resolve(
+            defaults: [1 => 'def'],
+            stored: [],
+            queryParams: FilterStateResolver::extractFilterParams(['f_1' => 'req']),
+            force: [],
+            token: 'tok',
+            queryPage: null,
+            defaultOrderBy: 'a.id ASC'
+        );
+
+        $this->assertSame([1 => 'req', 't' => 'tok', 'page' => 1, 'orderBy' => 'a.id ASC'], $data);
+    }
 }

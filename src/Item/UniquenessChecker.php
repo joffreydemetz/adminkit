@@ -24,6 +24,10 @@ use JDZ\Database\Query\SelectQuery;
  */
 class UniquenessChecker
 {
+  /**
+   * @param string $table     the table to search, from the model, e.g. '#__formation'
+   * @param string $keyColumn the table's key column, selected and used by $excludeId
+   */
   public function __construct(
     private DatabaseInterface $dbo,
     private string $table,
@@ -31,9 +35,15 @@ class UniquenessChecker
   ) {}
 
   /**
-   * True when another row already holds this value in the given column.
+   * True when another row already holds this value in the given column: a row was found, its key being non-numeric
+   * (a slug or code key) or a number above 0.
+   *
+   * @param string $column    the column to check, from the model (interpolated, never user input)
+   * @param string $value     the value looked for, bound
+   * @param int|string $excludeId the key of the row being edited, left out of the search: an id above 0, or the
+   *                              non-empty key of a slug / code keyed table; 0 or below and '' exclude nothing
    */
-  public function isTaken(string $column, string $value, int $excludeId = 0): bool
+  public function isTaken(string $column, string $value, int|string $excludeId = 0): bool
   {
     $query = (new SelectQuery())
       ->select($this->keyColumn)
@@ -41,13 +51,20 @@ class UniquenessChecker
       ->where($column . ' = :value')
       ->bindValue(':value', $value);
 
-    if ($excludeId > 0) {
+    if (\is_int($excludeId) ? $excludeId > 0 : '' !== $excludeId) {
       $query->where($this->keyColumn . ' <> :excludeId')
-        ->bindValue(':excludeId', $excludeId, 'int');
+        ->bindValue(':excludeId', $excludeId, \is_int($excludeId) ? 'int' : 'string');
     }
 
     $this->dbo->setQuery($query);
 
-    return (int)$this->dbo->loadResult() > 0;
+    $key = $this->dbo->loadResult();
+
+    if (null === $key || false === $key || '' === $key) {
+      return false;
+    }
+
+    // a non-numeric key used to cast to 0 and read as "free"
+    return !is_numeric($key) || (int)$key > 0;
   }
 }
