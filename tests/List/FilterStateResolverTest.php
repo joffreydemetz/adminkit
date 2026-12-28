@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\AdminKit\Tests\List;
 
 use JDZ\AdminKit\List\FilterStateResolver;
@@ -23,6 +25,7 @@ class FilterStateResolverTest extends TestCase
             'f_id_category' => '3',
             'page' => '2',
             'other' => 'x',
+            'from' => 'x',
         ]);
 
         $this->assertEquals(['published' => 'Y', 'id_category' => '3'], $params);

@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\AdminKit\Tests\List;
 
 use JDZ\AdminKit\List\OrderingValidator;
@@ -104,6 +106,9 @@ class OrderingValidatorTest extends TestCase
     {
         $this->assertFalse($this->valid(['search' => '0']));
         $this->assertTrue($this->valid(['search' => "  \t"]));
+        $this->assertTrue($this->valid(['search' => "\f"]), 'on PHP 8.5 as on 8.6');
+        $this->assertFalse($this->valid(['search' => ['x']]));
+        $this->assertTrue($this->valid(['search' => []]));
         $this->assertTrue($this->valid(['search' => null]));
     }
 }

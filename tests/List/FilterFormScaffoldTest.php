@@ -7,10 +7,13 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\AdminKit\Tests\List;
 
 use JDZ\AdminKit\List\FilterFormScaffold;
 use JDZ\Form\Form;
+use JDZ\Form\FormData;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -141,5 +144,22 @@ class FilterFormScaffoldTest extends TestCase
 
         $this->assertSame($form->getFieldset('sorting')->getFormRows()['orderBy']->getField(), $scaffold->getOrderByField());
         $this->assertCount(3, $scaffold->getOrderByField()->options, 'the default options are added once');
+    }
+
+    /**
+     * jdz/htmlrenderer 2 gives a button's icon apart from its text.
+     */
+    public function testTheSearchButtonsGiveTheirIconApart(): void
+    {
+        $form = new Form('filters');
+        $this->scaffold($form)->build();
+        $form->init(new FormData());
+
+        $parts = $form->toData()['fieldsets']['searchbox']['fields']['search']['parts'];
+        $buttons = array_filter($parts, fn(array $part): bool => 'button' === $part['renderer']);
+
+        $this->assertSame(['halflings halflings-search', 'halflings halflings-remove'], array_column($buttons, 'icon'));
+        $this->assertSame(['button', 'button'], array_column($buttons, 'tag'));
+        $this->assertSame(['', ''], array_column($buttons, 'text'));
     }
 }

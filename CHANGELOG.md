@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.0.0 — 2026-12-28
+
+Requires PHP 8.5 (tested on 8.5 and 8.6), `jdz/database ^3.0`, `jdz/form ^2.0` and `jdz/htmlrenderer ^2.0`. Read [UPGRADE.md](UPGRADE.md) before moving from 1.x.
+
+- `DataSanitizer` keeps a `0` on a nullable column: only `''`, null and an empty list become NULL, `false` becomes `0`. A price, a stock or a code of 0 was saved as NULL. A list whose "none" choice posts `0` must post `''` now.
+- `DataSanitizer` keeps midnight (`00:00:00`) on a nullable `time` column. It was saved as NULL.
+- `SearchTerm` splits on the first colon only: `A:B:C` is the code `A` and the text `B:C`. The text was `B` and the rest was dropped.
+- `OrderingValidator`: a search made of a form feed only is no search on PHP 8.5 either, as on 8.6.
+- `FilterFormScaffold`: the two search buttons give their icon as `icon`, and an empty `text` (jdz/htmlrenderer 2). The text held the icon's `<span>`.
+- `Paginator` counts its pages with integers: the count was one off for totals beyond 2^53.
+- The classes are `final`, `AdminQuery` apart; `Paginator`, `SearchTerm`, `DataSanitizer` and `UniquenessChecker` are `readonly` too. `OrderingValidator` and `FilterStateResolver` hold static methods only and cannot be instantiated.
+- `strict_types` in every file. PHPUnit 13.
+
 ## 1.2.0 — 2026-12-21
 
 PHP 8.2 to 8.6 compatibility; still `php >=8.2`. Read [UPGRADE.md](UPGRADE.md) for what 2.0.0 changes.

@@ -7,11 +7,14 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\AdminKit\Tests\Item;
 
 use JDZ\AdminKit\Item\DataSanitizer;
 use JDZ\Form\FormData;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(DataSanitizer::class)]
@@ -182,5 +185,97 @@ class DataSanitizerTest extends TestCase
         $this->assertSame('00:00:00', $form->get('opens'));
         $this->assertSame(0.0, $form->get('rate'));
         $this->assertSame(0.0, $form->get('score'));
+    }
+
+    /** @return iterable<string,array{string,mixed,mixed}> type, posted value, stored value */
+    public static function nullableValues(): iterable
+    {
+        yield 'a zero typed in' => ['int', '0', '0'];
+        yield 'a zero from IntFilter' => ['int unsigned', 0, 0];
+        yield 'a zero price' => ['decimal', '0', '0'];
+        yield 'a zero float' => ['float', 0.0, 0.0];
+        yield 'a text that reads 0' => ['varchar', '0', '0'];
+        yield 'a box not ticked (BoolFilter)' => ['tinyint', false, 0];
+        yield 'a ticked box' => ['tinyint', true, true];
+        yield 'an empty text' => ['varchar', '', null];
+        yield 'an empty list (ArrayFilter)' => ['varchar', [], null];
+        yield 'midnight' => ['time', '00:00:00', '00:00:00'];
+        yield 'no time' => ['time', '', null];
+        yield 'a time' => ['time', '08:30:00', '08:30:00'];
+        yield 'no date' => ['date', '', null];
+        yield 'zero is no date' => ['date', '0', null];
+        yield 'zero is no datetime' => ['datetime', '0', null];
+        yield 'zero is no timestamp' => ['timestamp', 0, null];
+        yield 'zero is no time' => ['time', '0', null];
+        yield 'the null datetime, timestamp' => ['timestamp', self::NULL_DATETIME, null];
+        yield 'the null datetime, datetime' => ['datetime', self::NULL_DATETIME, null];
+        yield 'the null date is a text elsewhere' => ['varchar', self::NULL_DATE, self::NULL_DATE];
+        yield 'a date' => ['date', '2026-12-28', '2026-12-28'];
+        yield 'a timestamp' => ['timestamp', '2026-12-28 10:00:00', '2026-12-28 10:00:00'];
+        yield 'an uppercase type (SQLite)' => ['DATE', '0', null];
+    }
+
+    /**
+     * Any falsy value became NULL before 2.0.0: a stored 0 or midnight was lost.
+     */
+    #[DataProvider('nullableValues')]
+    public function testNullableColumn(string $type, mixed $posted, mixed $stored): void
+    {
+        $form = $this->sanitize(['c' => $this->field($type, 'YES')], ['c' => $posted]);
+
+        $this->assertArrayHasKey('c', $form->all());
+        $this->assertSame($stored, $form->all()['c']);
+    }
+
+    /** @return iterable<string,array{string,mixed,mixed}> type, posted value, stored value */
+    public static function notNullValues(): iterable
+    {
+        foreach (['bigint', 'int', 'integer', 'mediumint', 'smallint', 'tinyint'] as $type) {
+            yield $type . ', empty' => [$type, '', 0];
+            yield $type . ', false' => [$type, false, 0];
+            yield $type . ', a number' => [$type, '12', '12'];
+        }
+        foreach (['decimal', 'double', 'float', 'numeric', 'real'] as $type) {
+            yield $type . ', empty' => [$type, '', 0.0];
+            yield $type . ', a number' => [$type, '1.50', '1.50'];
+        }
+        yield 'time, empty' => ['time', '', '00:00:00'];
+        yield 'time' => ['time', '08:30:00', '08:30:00'];
+        yield 'datetime, empty' => ['datetime', '', self::NULL_DATETIME];
+        yield 'datetime' => ['datetime', '2026-12-28 10:00:00', '2026-12-28 10:00:00'];
+        yield 'date, empty' => ['date', '', self::NULL_DATE];
+        yield 'date' => ['date', '2026-12-28', '2026-12-28'];
+        yield 'timestamp, empty: left as posted' => ['timestamp', '', ''];
+        yield 'varchar, empty: left as posted' => ['varchar', '', ''];
+        yield 'varchar, 0' => ['varchar', '0', '0'];
+    }
+
+    #[DataProvider('notNullValues')]
+    public function testNotNullColumn(string $type, mixed $posted, mixed $stored): void
+    {
+        $form = $this->sanitize(['c' => $this->field($type, 'NO')], ['c' => $posted]);
+
+        $this->assertSame($stored, $form->get('c'));
+    }
+
+    /**
+     * An auto-increment id not known yet is null: the database gives it.
+     */
+    public function testANullValueIsLeftToTheDatabase(): void
+    {
+        $form = (new FormData())->set('id', null);
+        (new DataSanitizer(['id' => $this->field('int', 'NO')], self::NULL_DATETIME, self::NULL_DATE))->sanitize($form);
+
+        $this->assertNull($form->all()['id']);
+    }
+
+    /**
+     * A column named by a number is an int key of the list.
+     */
+    public function testAColumnNamedByANumber(): void
+    {
+        $form = $this->sanitize([2024 => $this->field('int', 'NO')], ['2024' => '']);
+
+        $this->assertSame(0, $form->get('2024'));
     }
 }

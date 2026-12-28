@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\AdminKit\List;
 
 use JDZ\Form\Contract\FormInterface;
@@ -33,7 +35,7 @@ use JDZ\Form\SelectFieldOption;
  *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
-class FilterFormScaffold
+final class FilterFormScaffold
 {
     private Select $orderByField;
     private Select $codeField;

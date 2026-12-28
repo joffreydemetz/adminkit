@@ -15,10 +15,10 @@ composer require jdz/adminkit
 
 ## Requirements
 
-- PHP >= 8.2, tested on 8.2 to 8.6 (2.0.0 will require 8.5: see [UPGRADE.md](UPGRADE.md))
-- [`jdz/database`](https://jdz.joffreydemetz.com/database) ^2.1
-- [`jdz/form`](https://jdz.joffreydemetz.com/form) ^1.3
-- [`jdz/htmlrenderer`](https://jdz.joffreydemetz.com/htmlrenderer) ^1.0.5 (`Button::setTag()`, used by the filterbar)
+- PHP >= 8.5, tested on 8.5 and 8.6 (on PHP 8.2 to 8.4, use `^1.2`)
+- [`jdz/database`](https://jdz.joffreydemetz.com/database) ^3.0
+- [`jdz/form`](https://jdz.joffreydemetz.com/form) ^2.0
+- [`jdz/htmlrenderer`](https://jdz.joffreydemetz.com/htmlrenderer) ^2.0 (the buttons of the filterbar)
 
 ## What's in the box
 
@@ -72,7 +72,7 @@ $state = FilterStateResolver::resolve(
 
 $search = new SearchTerm($state['search'] ?? '');
 $search->code;  // 'EMAIL'
-$search->text;  // 'foo@bar.com'
+$search->text;  // 'foo@bar.com' (all that follows the first colon)
 
 // drag-and-drop only on the default ordering, without a search, with 2 rows or more,
 // and (when the component publishes) on the published state given last
@@ -121,7 +121,7 @@ $query = (new AdminQuery())
 
 (new DataSanitizer($db->getTableColumns('#__formation'), $db->getNullDate(), $db->getNullDate(false)))
     ->sanitize($formData);
-// nullable column: an empty value becomes NULL (2.0.0: only '' and null, see UPGRADE.md)
+// nullable column: '', null and [] become NULL, false becomes 0; 0 and midnight are kept
 // NOT NULL column: an empty integer becomes 0, an empty decimal / float / double / numeric / real 0.0,
 // an empty time 00:00:00, an empty date or datetime the driver's null date
 ```
@@ -142,7 +142,7 @@ composer test
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md); what 2.0.0 changes is in [UPGRADE.md](UPGRADE.md).
+See [CHANGELOG.md](CHANGELOG.md); how to move from 1.x is in [UPGRADE.md](UPGRADE.md).
 
 ## License
 

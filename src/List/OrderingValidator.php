@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\AdminKit\List;
 
 /**
@@ -22,8 +24,10 @@ namespace JDZ\AdminKit\List;
  *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
-class OrderingValidator
+final class OrderingValidator
 {
+    private function __construct() {}
+
     /**
      * True when every gate listed above passes.
      *
@@ -54,8 +58,8 @@ class OrderingValidator
             return false;
         }
 
-        // the trimmed text: '0' is a search, spaces only are none
-        if (\is_scalar($search) ? '' !== trim((string) $search) : !empty($search)) {
+        // the trimmed text: '0' is a search, spaces only are none (the list is PHP 8.6's default, form feed included)
+        if (\is_scalar($search) ? '' !== trim((string) $search, " \n\r\t\v\0\f") : !empty($search)) {
             return false;
         }
 

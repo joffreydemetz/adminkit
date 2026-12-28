@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\AdminKit\List;
 
 /**
@@ -14,33 +16,28 @@ namespace JDZ\AdminKit\List;
  *
  *   "hello"        -> code '',    text 'hello'
  *   "EMAIL:foo"    -> code 'EMAIL', text 'foo'
- *   "A:B:C"        -> code 'A',   text 'B'   (only the first two segments are read)
+ *   "A:B:C"        -> code 'A',   text 'B:C' (the first colon separates)
  *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
-class SearchTerm
+final readonly class SearchTerm
 {
-    /** What trim() strips, the form feed included: PHP 8.6's default list, explicit so 8.2–8.5 give the same text. */
-    private const WHITESPACE = " \n\r\t\v\0\f";
+    /** What trim() strips by default on PHP 8.6, the form feed included; 8.5 leaves it out. */
+    private const string WHITESPACE = " \n\r\t\v\0\f";
 
     /** The part before the first colon, trimmed; '' when the string has no colon. */
-    public readonly string $code;
-    /** The search text, trimmed: the whole string without a colon, else what lies between the first and the second colon. */
-    public readonly string $text;
+    public string $code;
+    /** The search text, trimmed: the whole string without a colon, else what follows the first one. */
+    public string $text;
 
     /**
      * Splits the raw search string into $code and $text.
      */
     public function __construct(string $search)
     {
-        $parts = explode(':', $search);
+        [$code, $text] = str_contains($search, ':') ? explode(':', $search, 2) : ['', $search];
 
-        if (1 === count($parts)) {
-            $this->code = '';
-            $this->text = trim($search, self::WHITESPACE);
-        } else {
-            $this->code = trim($parts[0], self::WHITESPACE);
-            $this->text = trim($parts[1], self::WHITESPACE);
-        }
+        $this->code = trim($code, self::WHITESPACE);
+        $this->text = trim($text, self::WHITESPACE);
     }
 }

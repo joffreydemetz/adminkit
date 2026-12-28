@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\AdminKit\Item;
 
 use JDZ\Database\Contract\DatabaseInterface;
@@ -22,7 +24,7 @@ use JDZ\Database\Query\SelectQuery;
  *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
-class UniquenessChecker
+final readonly class UniquenessChecker
 {
     /**
      * @param string $table     the table to search, from the model, e.g. '#__formation'
@@ -35,8 +37,8 @@ class UniquenessChecker
     ) {}
 
     /**
-     * True when another row already holds this value in the given column: a row was found, its key being non-numeric
-     * (a slug or code key) or a number above 0.
+     * True when another row already holds this value in the given column: a row was found, its key being
+     * non-numeric (a slug or code key) or a number above 0.
      *
      * @param string $column    the column to check, from the model (interpolated, never user input)
      * @param string $value     the value looked for, bound
@@ -64,7 +66,7 @@ class UniquenessChecker
             return false;
         }
 
-        // a non-numeric key used to cast to 0 and read as "free"
+        // a non-numeric key casts to 0: it is a row all the same
         return !is_numeric($key) || (int) $key > 0;
     }
 }

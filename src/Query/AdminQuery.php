@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\AdminKit\Query;
 
 use JDZ\Database\Query\SelectQuery;
@@ -94,7 +96,7 @@ class AdminQuery extends SelectQuery
     /**
      * Filters on `a.id_category`.
      *
-     * Each further call binds its own `:id_category_2`, `:id_category_3` … (a second call overwrote the first value).
+     * Each further call binds its own `:id_category_2`, `:id_category_3` …
      *
      * @param int $value -1 = rows without a category (IS NULL), above 0 = that category (bound),
      *                   0 or another negative value = no condition
@@ -116,8 +118,7 @@ class AdminQuery extends SelectQuery
     /**
      * Keeps the rows linked to that keyword, through an inner join on
      * `{$table}_keyword AS pk`; 0 or below adds nothing. Each further call joins as
-     * `pk2`, `pk3` … with `:id_keyword_2`, `:id_keyword_3` …, so the conditions add up
-     * (since 1.2.0; a second call joined `pk` again).
+     * `pk2`, `pk3` … with `:id_keyword_2`, `:id_keyword_3` …, so the conditions add up.
      *
      * @param int    $value      the keyword id (bound)
      * @param string $table      the list's main table (`a`); its link table is `{$table}_keyword`

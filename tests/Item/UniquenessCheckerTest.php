@@ -7,11 +7,14 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\AdminKit\Tests\Item;
 
 use JDZ\AdminKit\Item\UniquenessChecker;
 use JDZ\Database\Contract\DatabaseInterface;
-use JDZ\Database\Query\QueryInterface;
+use JDZ\Database\Contract\QueryInterface;
+use JDZ\Database\ParamType;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -21,7 +24,7 @@ class UniquenessCheckerTest extends TestCase
     private function dbo(mixed $loadResult): DatabaseInterface
     {
         $dbo = $this->createStub(DatabaseInterface::class);
-        $dbo->method('setQuery')->willReturnCallback(fn($q) => $q instanceof QueryInterface ? $q : $q);
+        $dbo->method('setQuery')->willReturnCallback(fn(QueryInterface $q): QueryInterface => $q);
         $dbo->method('loadResult')->willReturn($loadResult);
         return $dbo;
     }
@@ -49,24 +52,26 @@ class UniquenessCheckerTest extends TestCase
 
     public function testQueryReceivesBoundValueAndExclusion(): void
     {
-        $dbo = $this->createMock(DatabaseInterface::class);
+        $dbo = $this->createStub(DatabaseInterface::class);
         $captured = null;
         $dbo->method('setQuery')->willReturnCallback(function ($q) use (&$captured) {
-            $captured = (string) $q;
+            $captured = $q;
             return $q;
         });
         $dbo->method('loadResult')->willReturn(null);
 
         (new UniquenessChecker($dbo, '#__partner'))->isTaken('title', 'X', 12);
 
-        $this->assertStringContainsString('#__partner', $captured);
-        $this->assertStringContainsString('title = :value', $captured);
-        $this->assertStringContainsString('id <> :excludeId', $captured);
+        $this->assertStringContainsString('#__partner', (string) $captured);
+        $this->assertStringContainsString('title = :value', (string) $captured);
+        $this->assertStringContainsString('id <> :excludeId', (string) $captured);
+        $this->assertSame(12, $captured->getBounded()[':excludeId']->value);
+        $this->assertSame(ParamType::INT->value, $captured->getBounded()[':excludeId']->dataType);
     }
 
     public function testNoExclusionWhenIdZero(): void
     {
-        $dbo = $this->createMock(DatabaseInterface::class);
+        $dbo = $this->createStub(DatabaseInterface::class);
         $captured = null;
         $dbo->method('setQuery')->willReturnCallback(function ($q) use (&$captured) {
             $captured = (string) $q;
@@ -95,7 +100,7 @@ class UniquenessCheckerTest extends TestCase
      */
     public function testTheEditedRowIsExcludedByAStringKey(): void
     {
-        $dbo = $this->createMock(DatabaseInterface::class);
+        $dbo = $this->createStub(DatabaseInterface::class);
         $captured = null;
         $dbo->method('setQuery')->willReturnCallback(function ($q) use (&$captured) {
             $captured = $q;
@@ -108,6 +113,7 @@ class UniquenessCheckerTest extends TestCase
 
         $this->assertStringContainsString('slug <> :excludeId', (string) $captured);
         $this->assertSame('formation-alpha', $captured->getBounded()[':excludeId']->value);
+        $this->assertSame(ParamType::STR->value, $captured->getBounded()[':excludeId']->dataType);
 
         $checker->isTaken('title', 'Existing', '');
         $this->assertStringNotContainsString('excludeId', (string) $captured, 'an empty key excludes nothing');

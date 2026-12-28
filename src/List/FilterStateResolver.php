@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\AdminKit\List;
 
 /**
@@ -19,8 +21,10 @@ namespace JDZ\AdminKit\List;
  *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
-class FilterStateResolver
+final class FilterStateResolver
 {
+    private function __construct() {}
+
     /**
      * Pull the `f_`-prefixed filter params out of a raw request query array,
      * stripping the prefix.
@@ -34,7 +38,7 @@ class FilterStateResolver
         foreach ($query as $key => $value) {
             // PHP turns a numeric query key into an int
             $key = (string) $key;
-            if ('f_' === substr($key, 0, 2)) {
+            if (str_starts_with($key, 'f_')) {
                 $params[substr($key, 2)] = $value;
             }
         }

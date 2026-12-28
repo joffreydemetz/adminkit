@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\AdminKit\Tests\List;
 
 use JDZ\AdminKit\List\Paginator;
@@ -80,6 +82,10 @@ class PaginatorTest extends TestCase
             // page 0 or below gave a negative offset
             'page 0' => [45, 0, 20, [1, 0, 3]],
             'a negative page' => [45, -2, 20, [1, 0, 3]],
+            'no result, one row per page' => [0, 1, 1, [1, 0, 1]],
+            'one row' => [1, 1, 20, [1, 0, 1]],
+            'one row on the next page' => [21, 9, 20, [2, 20, 2]],
+            'a negative limit' => [45, 2, -1, [1, 0, 1]],
         ];
     }
 

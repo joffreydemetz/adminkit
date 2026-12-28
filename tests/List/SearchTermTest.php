@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\AdminKit\Tests\List;
 
 use JDZ\AdminKit\List\SearchTerm;
@@ -32,12 +34,12 @@ class SearchTermTest extends TestCase
         $this->assertEquals('foo@bar.com', $t->text);
     }
 
-    public function testOnlyFirstTwoSegmentsAreRead(): void
+    public function testTheFirstColonSeparates(): void
     {
         $t = new SearchTerm('A:B:C');
 
         $this->assertEquals('A', $t->code);
-        $this->assertEquals('B', $t->text);
+        $this->assertEquals('B:C', $t->text);
     }
 
     public function testEmptyString(): void
