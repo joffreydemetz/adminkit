@@ -22,7 +22,7 @@ class DataSanitizerTest extends TestCase
 
     private function field(string $type, string $null): object
     {
-        return (object)['Type' => $type, 'Null' => $null];
+        return (object) ['Type' => $type, 'Null' => $null];
     }
 
     private function sanitize(array $fields, array $data): FormData
@@ -36,7 +36,7 @@ class DataSanitizerTest extends TestCase
     {
         $form = $this->sanitize(
             ['publishDate' => $this->field('datetime', 'YES')],
-            ['publishDate' => '']
+            ['publishDate' => ''],
         );
 
         $this->assertNull($form->get('publishDate'));
@@ -46,7 +46,7 @@ class DataSanitizerTest extends TestCase
     {
         $form = $this->sanitize(
             ['removeDate' => $this->field('date', 'YES')],
-            ['removeDate' => self::NULL_DATE]
+            ['removeDate' => self::NULL_DATE],
         );
 
         $this->assertNull($form->get('removeDate'));
@@ -56,7 +56,7 @@ class DataSanitizerTest extends TestCase
     {
         $form = $this->sanitize(
             ['id_category' => $this->field('smallint', 'YES')],
-            ['id_category' => '']
+            ['id_category' => ''],
         );
 
         $this->assertNull($form->get('id_category'));
@@ -66,7 +66,7 @@ class DataSanitizerTest extends TestCase
     {
         $form = $this->sanitize(
             ['ordering' => $this->field('smallint', 'NO')],
-            ['ordering' => '']
+            ['ordering' => ''],
         );
 
         $this->assertSame(0, $form->get('ordering'));
@@ -76,7 +76,7 @@ class DataSanitizerTest extends TestCase
     {
         $form = $this->sanitize(
             ['price' => $this->field('decimal', 'NO')],
-            ['price' => '']
+            ['price' => ''],
         );
 
         $this->assertSame(0.0, $form->get('price'));
@@ -86,7 +86,7 @@ class DataSanitizerTest extends TestCase
     {
         $form = $this->sanitize(
             ['createdDate' => $this->field('datetime', 'NO')],
-            ['createdDate' => '']
+            ['createdDate' => ''],
         );
 
         $this->assertSame(self::NULL_DATETIME, $form->get('createdDate'));
@@ -104,7 +104,7 @@ class DataSanitizerTest extends TestCase
                 'title' => 'Kept',
                 'ordering' => '5',
                 'publishDate' => '2026-07-09 10:00:00',
-            ]
+            ],
         );
 
         $this->assertEquals('Kept', $form->get('title'));
@@ -116,7 +116,7 @@ class DataSanitizerTest extends TestCase
     {
         $form = $this->sanitize(
             ['ghost' => $this->field('smallint', 'NO')],
-            ['title' => 'Only me']
+            ['title' => 'Only me'],
         );
 
         $this->assertFalse($form->has('ghost'));
@@ -131,7 +131,7 @@ class DataSanitizerTest extends TestCase
     {
         $form = $this->sanitize(
             ['position' => $this->field('int', 'NO'), 'ratio' => $this->field('float', 'NO'), 'amount' => $this->field('double', 'NO')],
-            ['position' => '', 'ratio' => '', 'amount' => '']
+            ['position' => '', 'ratio' => '', 'amount' => ''],
         );
 
         $this->assertSame(0, $form->get('position'));
@@ -147,7 +147,7 @@ class DataSanitizerTest extends TestCase
     {
         $form = $this->sanitize(
             ['hits' => $this->field('int unsigned', 'NO'), 'rank' => $this->field('tinyint unsigned zerofill', 'NO')],
-            ['hits' => '', 'rank' => '']
+            ['hits' => '', 'rank' => ''],
         );
 
         $this->assertSame(0, $form->get('hits'));
@@ -161,8 +161,8 @@ class DataSanitizerTest extends TestCase
     public function testAColumnWithoutNullabilityIsLeftAsPosted(): void
     {
         $form = $this->sanitize(
-            ['position' => (object)['Type' => 'integer']],
-            ['position' => '']
+            ['position' => (object) ['Type' => 'integer']],
+            ['position' => ''],
         );
 
         $this->assertSame('', $form->get('position'));
@@ -176,7 +176,7 @@ class DataSanitizerTest extends TestCase
     {
         $form = $this->sanitize(
             ['opens' => $this->field('time', 'NO'), 'rate' => $this->field('numeric', 'NO'), 'score' => $this->field('real', 'NO')],
-            ['opens' => '', 'rate' => '', 'score' => '']
+            ['opens' => '', 'rate' => '', 'score' => ''],
         );
 
         $this->assertSame('00:00:00', $form->get('opens'));

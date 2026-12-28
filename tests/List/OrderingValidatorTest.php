@@ -38,7 +38,7 @@ class OrderingValidatorTest extends TestCase
             $args['orderBy'],
             $args['canPublish'],
             $args['published'],
-            $args['validOrderingPublishedState']
+            $args['validOrderingPublishedState'],
         );
     }
 

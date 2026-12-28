@@ -118,7 +118,7 @@ class AdminQueryTest extends TestCase
             'SELECT a.id',
             'FROM #__article AS a',
             'INNER JOIN #__article_keyword AS pk ON (pk.id_article = a.id AND pk.id_keyword = :id_keyword)',
-            'INNER JOIN #__article_keyword AS pk2 ON (pk2.id_article = a.id AND pk2.id_keyword = :id_keyword_2)'
+            'INNER JOIN #__article_keyword AS pk2 ON (pk2.id_article = a.id AND pk2.id_keyword = :id_keyword_2)',
         ), (string) $query);
         $this->assertSame([':id_keyword' => [7, ParamType::INT->value], ':id_keyword_2' => [9, ParamType::INT->value]], self::bound($query));
     }

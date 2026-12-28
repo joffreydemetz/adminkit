@@ -37,7 +37,7 @@ class FilterStateResolverTest extends TestCase
             force: [],
             token: 'tok',
             queryPage: null,
-            defaultOrderBy: 'a.id ASC'
+            defaultOrderBy: 'a.id ASC',
         );
 
         $this->assertEquals(50, $data['limit']);
@@ -52,7 +52,7 @@ class FilterStateResolverTest extends TestCase
             force: [],
             token: 'tok',
             queryPage: null,
-            defaultOrderBy: 'a.id ASC'
+            defaultOrderBy: 'a.id ASC',
         );
 
         $this->assertEquals('N', $data['published']);
@@ -67,7 +67,7 @@ class FilterStateResolverTest extends TestCase
             force: ['published' => 'FORCED'],
             token: 'tok',
             queryPage: null,
-            defaultOrderBy: 'a.id ASC'
+            defaultOrderBy: 'a.id ASC',
         );
 
         $this->assertEquals('FORCED', $data['published']);
@@ -112,7 +112,7 @@ class FilterStateResolverTest extends TestCase
             force: [],
             token: 't',
             queryPage: null,
-            defaultOrderBy: 'a.title ASC'
+            defaultOrderBy: 'a.title ASC',
         );
 
         $this->assertEquals('a.date DESC', $data['orderBy']);
@@ -139,7 +139,7 @@ class FilterStateResolverTest extends TestCase
             force: [],
             token: 'tok',
             queryPage: null,
-            defaultOrderBy: 'a.id ASC'
+            defaultOrderBy: 'a.id ASC',
         );
 
         $this->assertSame([1 => 'req', 't' => 'tok', 'page' => 1, 'orderBy' => 'a.id ASC'], $data);

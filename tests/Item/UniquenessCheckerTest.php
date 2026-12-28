@@ -52,7 +52,7 @@ class UniquenessCheckerTest extends TestCase
         $dbo = $this->createMock(DatabaseInterface::class);
         $captured = null;
         $dbo->method('setQuery')->willReturnCallback(function ($q) use (&$captured) {
-            $captured = (string)$q;
+            $captured = (string) $q;
             return $q;
         });
         $dbo->method('loadResult')->willReturn(null);
@@ -69,7 +69,7 @@ class UniquenessCheckerTest extends TestCase
         $dbo = $this->createMock(DatabaseInterface::class);
         $captured = null;
         $dbo->method('setQuery')->willReturnCallback(function ($q) use (&$captured) {
-            $captured = (string)$q;
+            $captured = (string) $q;
             return $q;
         });
         $dbo->method('loadResult')->willReturn(null);
@@ -106,10 +106,10 @@ class UniquenessCheckerTest extends TestCase
         $checker = new UniquenessChecker($dbo, '#__formation', 'slug');
         $checker->isTaken('title', 'Existing', 'formation-alpha');
 
-        $this->assertStringContainsString('slug <> :excludeId', (string)$captured);
+        $this->assertStringContainsString('slug <> :excludeId', (string) $captured);
         $this->assertSame('formation-alpha', $captured->getBounded()[':excludeId']->value);
 
         $checker->isTaken('title', 'Existing', '');
-        $this->assertStringNotContainsString('excludeId', (string)$captured, 'an empty key excludes nothing');
+        $this->assertStringNotContainsString('excludeId', (string) $captured, 'an empty key excludes nothing');
     }
 }
